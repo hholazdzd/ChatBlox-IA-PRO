@@ -1,0 +1,22 @@
+
+body.light {
+  --bg:#f3f5fc;
+  --panel:#ffffff;
+  --panel2:#e8ecf8;
+  --border:#d7deed;
+  --text:#172139;
+  --muted:#64728c;
+  --accent:#7158e8;
+}
+
+body.light .sidebar {
+  background:#e9edf7;
+}
+
+body.light .header {
+  background:#ffffff;
+}
+
+body.light .message-content pre {
+  background:#edf0f8;
+}
