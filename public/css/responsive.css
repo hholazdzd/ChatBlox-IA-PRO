@@ -1,0 +1,32 @@
+
+@media(max-width:720px) {
+  .sidebar {
+    display:none;
+  }
+
+  .header {
+    padding:0 14px;
+  }
+
+  .chat {
+    padding:16px 12px;
+  }
+
+  .welcome {
+    margin-top:5vh;
+  }
+
+  .suggestions {
+    grid-template-columns:1fr;
+  }
+
+  .composer {
+    padding:12px;
+  }
+}
+
+@media(min-width:721px) {
+  .composer {
+    padding:18px 24px;
+  }
+}
