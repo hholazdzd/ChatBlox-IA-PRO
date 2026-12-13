@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ChatBlox IA PRO</title>
+  <style>
+    :root {
+      --bg-main: #0b1020;
+      --bg-sidebar: #070b16;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.08);
+      --bg-composer: rgba(15, 23, 42, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --success: #10b981;
+      --radius: 14px;
+    }
+
+    /* TEMAS VISUALES */
+    [data-theme="cyber"] {
+      --bg-main: #090514;
+      --bg-sidebar: #05020b;
+      --bg-composer: rgba(20, 10, 42, 0.92);
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-glow: rgba(139, 92, 246, 0.35);
+    }
+
+    [data-theme="emerald"] {
+      --bg-main: #041311;
+      --bg-sidebar: #020b0a;
+      --bg-composer: rgba(6, 28, 25, 0.92);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    /* OVERLAY MÓVIL */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 25;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 275px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      gap: 14px;
+      transition: transform 0.25s ease;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #ec4899);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand small {
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .sidebar h4 {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      padding-left: 4px;
+    }
+
+    .history {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .history-item:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .history-item.active {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    /* BOTONES */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+    }
+
+    button.secondary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: radial-gradient(circle at top center, var(--accent-glow), transparent 45%), var(--bg-main);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 20px 14px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+    }
+
+    .header strong {
+      display: block;
+      font-size: 0.98rem;
+    }
+
+    .header small {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    #status {
+      font-size: 0.8rem;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* CHAT Y BIENVENIDA */
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .welcome {
+      margin: auto;
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .welcome.hidden {
+      display: none;
+    }
+
+    .symbol {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .welcome p {
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      font-size: 0.98rem;
+    }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      text-align: left;
+    }
+
+    .suggestions button {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 16px;
+      border-radius: var(--radius);
+      justify-content: flex-start;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .suggestions button:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .suggestions button span.tag {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* MENSAJES */
+    .messages {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      width: 100%;
+    }
+
+    .msg-role {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .msg.user .msg-role {
+      text-align: right;
+    }
+
+    .msg-bubble {
+      padding: 14px 16px;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* BLOQUES DE CÓDIGO */
+    .code-wrap {
+      margin-top: 10px;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+    }
+
+    pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    /* COMPOSER */
+    .composer {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .composer-box {
+      background: var(--bg-composer);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    textarea#prompt {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      resize: none;
+      line-height: 1.45;
+      max-height: 180px;
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .composer-actions span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .composer-actions button.primary {
+      padding: 8px 16px;
+      border-radius: 10px;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal.open {
+      display: grid;
+    }
+
+    .dialog {
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .dialog label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .dialog select {
+      background: #0b1020;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .dialog .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .suggestions {
+        grid-template-columns: 1fr;
+      }
+
+      .msg {
+        max-width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div id="backdrop" class="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Menú lateral">
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div>
+          <strong>ChatBlox IA</strong>
+          <small>PRO EDITION</small>
+        </div>
+      </div>
+
+      <button id="newChat" class="primary" type="button">＋ Nuevo chat</button>
+
+      <h4>HISTORIAL</h4>
+      <div id="history" class="history"></div>
+
+      <button id="settingsButton" class="secondary" type="button">
+        ⚙ Configuración
+      </button>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="header-left">
+          <button id="menuToggle" class="menu-btn" type="button" aria-label="Abrir menú">☰</button>
+          <div>
+            <strong>ChatBlox IA PRO</strong>
+            <small id="modelName">GPT-4.1 Mini</small>
+          </div>
+        </div>
+        <span id="status" role="status">● En línea</span>
+      </header>
+
+      <section id="chat" class="chat">
+        <div id="welcome" class="welcome">
+          <div class="symbol">✦</div>
+          <h1>¿Qué vamos a crear hoy?</h1>
+          <p>Tu asistente inteligente para programación, Roblox Luau y creatividad.</p>
+
+          <div class="suggestions">
+            <button type="button" data-prompt="Crea una página web moderna con diseño oscuro.">
+              <span class="tag">✧ WEB</span>
+              Crear página web moderna
+            </button>
+            <button type="button" data-prompt="Ayúdame con un script Lua para Roblox con GUI arrastrable.">
+              <span class="tag">⌘ ROBLOX LUAU</span>
+              Programar script en Lua
+            </button>
+            <button type="button" data-prompt="Enséñame Python desde cero con ejemplos.">
+              <span class="tag">▤ APRENDIZAJE</span>
+              Aprender Python desde cero
+            </button>
+            <button type="button" data-prompt="Ayúdame a corregir y optimizar este código:">
+              <span class="tag">◈ DEBUG</span>
+              Corregir y optimizar código
+            </button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <footer class="composer">
+        <div class="composer-box">
+          <textarea
+            id="prompt"
+            placeholder="Escribe a ChatBlox..."
+            rows="2"
+            aria-label="Escribe tu mensaje"></textarea>
+          <div class="composer-actions">
+            <span>Enter para enviar · Shift+Enter salto de línea</span>
+            <button id="send" class="primary" type="button">Enviar ↑</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="dialog">
+      <h2 id="settingsTitle">Configuración</h2>
+
+      <label for="model">Modelo IA</label>
+      <select id="model">
+        <option value="GPT-4.1 Mini">GPT-4.1 Mini</option>
+        <option value="GPT-4.1">GPT-4.1</option>
+        <option value="GPT-4o Mini">GPT-4o Mini</option>
+      </select>
+
+      <label for="themeSelect">Tema visual</label>
+      <select id="themeSelect">
+        <option value="midnight">Azul Medianoche (Default)</option>
+        <option value="cyber">Cyber Violeta</option>
+        <option value="emerald">Esmeralda Matrix</option>
+      </select>
+
+      <div class="actions">
+        <button id="closeSettings" class="secondary" type="button">Cerrar</button>
+        <button id="saveSettings" class="primary" type="button">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    const menuToggle = document.getElementById('menuToggle');
+    const welcome = document.getElementById('welcome');
+    const messagesEl = document.getElementById('messages');
+    const historyEl = document.getElementById('history');
+    const promptInput = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+    const newChatBtn = document.getElementById('newChat');
+    const statusEl = document.getElementById('status');
+
+    // Modal Configuración
+    const settingsModal = document.getElementById('settings');
+    const settingsBtn = document.getElementById('settingsButton');
+    const closeSettingsBtn = document.getElementById('closeSettings');
+    const saveSettingsBtn = document.getElementById('saveSettings');
+    const modelSelect = document.getElementById('model');
+    const modelNameEl = document.getElementById('modelName');
+    const themeSelect = document.getElementById('themeSelect');
+
+    let chats = [
+      {
+        id: 'demo-1',
+        title: 'Script Luau GUI Roblox',
+        messages: [
+          { role: 'user', text: 'Dame un script base de ScreenGui arrastrable en Roblox.' },
+          {
+            role: 'ai',
+            text: 'Aquí tienes una estructura limpia y sin lag usando UserInputService para dispositivos táctiles y PC:',
+            codeLang: 'luau',
+            code: `local Players = game:GetService("Players")
+local gui = Instance.new("ScreenGui")
+gui.Name = "ChatBloxHub"
+gui.ResetOnSpawn = false
+gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(260, 160)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui`
+          }
+        ]
+      }
+    ];
+
+    let activeChatId = null;
+
+    function toggleSidebar(force) {
+      const isOpen = force !== undefined ? force : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('active', isOpen);
+    }
+
+    menuToggle.addEventListener('click', () => toggleSidebar());
+    backdrop.addEventListener('click', () => toggleSidebar(false));
+
+    function renderHistory() {
+      historyEl.innerHTML = '';
+      chats.forEach(chat => {
+        const btn = document.createElement('button');
+        btn.className = 'history-item' + (chat.id === activeChatId ? ' active' : '');
+        btn.textContent = '💬 ' + chat.title;
+        btn.onclick = () => {
+          loadChat(chat.id);
+          toggleSidebar(false);
+        };
+        historyEl.appendChild(btn);
+      });
+    }
+
+    function loadChat(id) {
+      activeChatId = id;
+      const chat = chats.find(c => c.id === id);
+      messagesEl.innerHTML = '';
+      if (!chat || chat.messages.length === 0) {
+        welcome.classList.remove('hidden');
+      } else {
+        welcome.classList.add('hidden');
+        chat.messages.forEach(m => appendMessageDOM(m));
+      }
+      renderHistory();
+    }
+
+    function appendMessageDOM(msg) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `msg ${msg.role}`;
+
+      const role = document.createElement('div');
+      role.className = 'msg-role';
+      role.textContent = msg.role === 'user' ? 'Tú' : `ChatBlox IA · ${modelNameEl.textContent}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = msg.text;
+
+      if (msg.code) {
+        const codeWrap = document.createElement('div');
+        codeWrap.className = 'code-wrap';
+
+        const codeHead = document.createElement('div');
+        codeHead.className = 'code-header';
+        codeHead.innerHTML = `<span>${msg.codeLang || 'code'}</span>`;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copiar';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(msg.code);
+          copyBtn.textContent = '¡Copiado!';
+          setTimeout(() => (copyBtn.textContent = 'Copiar'), 1500);
+        };
+
+        codeHead.appendChild(copyBtn);
+
+        const pre = document.createElement('pre');
+        pre.textContent = msg.code;
+
+        codeWrap.appendChild(codeHead);
+        codeWrap.appendChild(pre);
+        bubble.appendChild(codeWrap);
+      }
+
+      wrapper.appendChild(role);
+      wrapper.appendChild(bubble);
+      messagesEl.appendChild(wrapper);
+
+      const chatContainer = document.getElementById('chat');
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function generateDemoReply(prompt) {
+      const lower = prompt.toLowerCase();
+      if (lower.includes('lua') || lower.includes('roblox')) {
+        return {
+          role: 'ai',
+          text: 'Aquí tienes un ejemplo optimizado en Luau listo para ejecutar:',
+          codeLang: 'luau',
+          code: `local RunService = game:GetService("RunService")
+print("ChatBlox IA PRO conectado correctamente")`
+        };
+      }
+      if (lower.includes('python')) {
+        return {
+          role: 'ai',
+          text: 'Aquí tienes una estructura inicial en Python:',
+          codeLang: 'python',
+          code: `def saludar(nombre: str) -> str:
+    return f"Hola {nombre}, bienvenido a ChatBlox IA PRO"
+
+print(saludar("Desarrollador"))`
+        };
+      }
+      return {
+        role: 'ai',
+        text: `He procesado tu solicitud: "${prompt}". Esta interfaz está lista para conectarse a tu backend o API en /js/app.js.`
+      };
+    }
+
+    function sendMessage(customText) {
+      const text = (customText ?? promptInput.value).trim();
+      if (!text) return;
+
+      if (!activeChatId) {
+        const newId = 'chat-' + Date.now();
+        chats.unshift({
+          id: newId,
+          title: text.slice(0, 28) + (text.length > 28 ? '...' : ''),
+          messages: []
+        });
+        activeChatId = newId;
+      }
+
+      const currentChat = chats.find(c => c.id === activeChatId);
+      welcome.classList.add('hidden');
+
+      const userMsg = { role: 'user', text };
+      currentChat.messages.push(userMsg);
+      appendMessageDOM(userMsg);
+
+      promptInput.value = '';
+      renderHistory();
+
+      statusEl.textContent = '● Pensando...';
+      setTimeout(() => {
+        const aiMsg = generateDemoReply(text);
+        currentChat.messages.push(aiMsg);
+        appendMessageDOM(aiMsg);
+        statusEl.textContent = '● En línea';
+      }, 450);
+    }
+
+    sendBtn.addEventListener('click', () => sendMessage());
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    newChatBtn.addEventListener('click', () => {
+      activeChatId = null;
+      messagesEl.innerHTML = '';
+      welcome.classList.remove('hidden');
+      renderHistory();
+      toggleSidebar(false);
+    });
+
+    document.querySelectorAll('.suggestions button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sendMessage(btn.dataset.prompt);
+      });
+    });
+
+    // Modal Eventos
+    settingsBtn.addEventListener('click', () => settingsModal.classList.add('open'));
+    closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+    saveSettingsBtn.addEventListener('click', () => {
+      modelNameEl.textContent = modelSelect.value;
+      document.documentElement.setAttribute('data-theme', themeSelect.value);
+      settingsModal.classList.remove('open');
+    });
+
+    // Inicializar historial
+    renderHistory();
+  </script>
+</body>
+</html>
