@@ -40,10 +40,13 @@ app.use(express.static(
 ));
 
 app.get("/api/health", (req, res) => {
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
+
   res.json({
     name: "ChatBlox IA PRO",
     status: "online",
-    apiConfigured: Boolean(process.env.OPENAI_API_KEY)
+    apiConfigured: Boolean(apiKey),
+    keyLength: apiKey?.length || 0
   });
 });
 
