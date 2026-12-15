@@ -2,352 +2,607 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#212121">
-<title>ChatBlox</title>
+<title>ChatBlox IA PRO</title>
 <style>
-:root{--bg:#212121;--side:#171717;--panel:#2f2f2f;--text:#f5f5f5;--muted:#a5a5a5;--border:#414141;--accent:#10a37f}
+:root {
+  --bg:#212121;
+  --side:#171717;
+  --panel:#303030;
+  --text:#f5f5f5;
+  --muted:#aaa;
+  --border:#444;
+  --accent:#10a37f;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;height:100dvh;overflow:hidden}
-button,input,textarea,select{font:inherit}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;height:100dvh;overflow:hidden
+}
+button,input,textarea{font:inherit}
 button{cursor:pointer;color:inherit}
-.app{display:flex;height:100dvh;width:100%}
-.sidebar{width:265px;background:var(--side);padding:14px;display:flex;flex-direction:column;flex-shrink:0;z-index:5}
-.sidebar.hidden{display:none}
-.brand{font-size:22px;font-weight:750;padding:12px 8px 20px}
-.new-chat{width:100%;padding:13px;background:transparent;border:1px solid var(--border);border-radius:10px;text-align:left;margin-bottom:15px}
-.side-title{font-size:12px;color:var(--muted);padding:12px 8px}
-.history{overflow-y:auto;flex:1}
-.history-item{padding:11px;border-radius:8px;display:flex;justify-content:space-between;gap:5px;cursor:pointer;font-size:14px}
-.history-item:hover,.history-item.active{background:#292929}
-.history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.delete-chat{border:0;background:none;color:#aaa}
-.side-bottom{border-top:1px solid var(--border);padding-top:10px}
-.side-btn{width:100%;padding:12px;text-align:left;background:none;border:0;border-radius:9px}
+.app{display:flex;height:100dvh}
+.sidebar{
+ width:260px;background:var(--side);padding:15px;
+ display:flex;flex-direction:column;flex-shrink:0
+}
+.brand{font-size:23px;font-weight:bold;padding:15px 5px}
+button,.suggestion{border-radius:9px}
+.new-chat,.side-btn{
+ padding:13px;background:transparent;border:1px solid var(--border);
+ text-align:left;margin-bottom:10px
+}
+.history{flex:1;overflow:auto}
+.history-item{
+ padding:11px;display:flex;justify-content:space-between;
+ cursor:pointer;border-radius:8px
+}
+.history-item:hover{background:#303030}
+.delete-chat{background:none;border:0}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--border)}
-.top-left{display:flex;align-items:center;gap:13px}
-.top-title{font-weight:650;font-size:17px}
-.icon-btn{background:none;border:0;border-radius:8px;padding:9px;font-size:19px}
+.topbar{
+ height:58px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 17px;
+ border-bottom:1px solid var(--border)
+}
+.icon-btn{background:none;border:0;padding:10px}
 .status{font-size:12px;color:var(--muted)}
-.chat-area{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:25px 16px 35px}
+.chat-area{flex:1;overflow-y:auto;padding:25px 15px}
 .messages{max-width:800px;margin:auto}
 .welcome{text-align:center;margin:14vh auto 30px}
-.welcome h1{font-size:32px;margin-bottom:10px}
+.welcome h1{font-size:30px}
 .welcome p{color:var(--muted)}
-.message{display:flex;margin:23px 0;gap:12px;align-items:flex-start;line-height:1.65}
-.avatar{width:30px;height:30px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:13px;font-weight:bold}
-.message-content{min-width:0;flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
-.message-content pre{background:#111;padding:14px;border-radius:9px;overflow-x:auto;white-space:pre}
-.message-content code{background:#111;padding:2px 5px;border-radius:4px}
-.composer-wrap{padding:10px 16px 20px}
+.message{display:flex;gap:12px;margin:22px 0;line-height:1.65}
+.avatar{
+ width:30px;height:30px;flex-shrink:0;
+ border-radius:50%;display:grid;place-items:center;
+ background:var(--panel)
+}
+.message-content{
+ flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap
+}
+.message-content pre{
+ background:#111;padding:14px;border-radius:9px;overflow:auto
+}
+.message-content code{background:#111;padding:3px;border-radius:4px}
+.composer-wrap{padding:10px 15px 20px}
 .composer{max-width:800px;margin:auto}
-.input-box{display:flex;align-items:flex-end;gap:9px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:11px 12px}
-#prompt{flex:1;resize:none;background:transparent;border:0;outline:none;color:var(--text);font-size:15px;min-height:28px;max-height:180px;padding:6px}
-#send{background:var(--text);color:#171717;border:0;border-radius:50%;width:37px;height:37px;font-size:18px;font-weight:bold}
-#send:disabled{opacity:.4;cursor:not-allowed}
+.input-box{
+ display:flex;align-items:flex-end;gap:10px;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:18px;padding:11px
+}
+#prompt{
+ flex:1;resize:none;background:transparent;border:0;
+ outline:none;color:white;min-height:30px;max-height:180px;
+ padding:7px;font-size:15px
+}
+#send{
+ background:white;color:#111;border:0;border-radius:50%;
+ width:38px;height:38px;font-size:20px
+}
+#send:disabled{opacity:.4}
 .disclaimer{text-align:center;color:var(--muted);font-size:11px;margin-top:10px}
-.suggestions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:20px auto}
-.suggestion{border:1px solid var(--border);background:transparent;padding:11px 14px;border-radius:20px;color:#ddd;font-size:13px}
-.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20;padding:15px}
+.suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.suggestion{padding:11px;background:transparent;border:1px solid var(--border)}
+.overlay{
+ position:fixed;inset:0;background:#0009;display:none;
+ align-items:center;justify-content:center;padding:15px;z-index:10
+}
 .overlay.open{display:flex}
-.modal{background:#252525;border:1px solid var(--border);border-radius:15px;width:min(480px,100%);max-height:90dvh;overflow-y:auto;padding:22px;box-shadow:0 15px 60px #0008}
-.modal-head{display:flex;justify-content:space-between;align-items:center}
-.modal h2{font-size:20px;margin:0}
-.close{background:none;border:0;font-size:23px;color:#aaa}
-.field{margin-top:20px}
-.field label{display:block;font-size:13px;margin-bottom:8px}
-.field input,.field select{width:100%;background:#171717;border:1px solid var(--border);border-radius:9px;padding:12px;color:white;outline:none}
+.modal{
+ background:#252525;border:1px solid var(--border);
+ padding:22px;border-radius:15px;width:min(450px,100%)
+}
+.modal-head{display:flex;justify-content:space-between}
+.close{background:none;border:0;font-size:23px}
+.field{margin-top:17px}
+.field label{display:block;margin-bottom:8px;font-size:13px}
+.field input,.field select{
+ width:100%;padding:12px;background:#171717;color:white;
+ border:1px solid var(--border);border-radius:8px
+}
 .help{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
-.primary{background:var(--accent);color:white;border:0;border-radius:9px;padding:12px 17px;font-weight:600}
-.secondary{background:#383838;color:white;border:1px solid var(--border);border-radius:9px;padding:11px 14px}
-.modal-actions{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
-.tutorial{background:#171717;border-radius:10px;padding:14px;margin-top:15px;font-size:13px;line-height:1.7}
-.tutorial a{color:#6ccdb4}
-.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#383838;padding:12px 18px;border-radius:10px;display:none;z-index:50;font-size:13px}
+.primary{background:var(--accent);padding:12px;border:0}
+.secondary{background:#444;padding:12px;border:0}
+.modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#444;padding:12px 18px;border-radius:9px;display:none
+}
 .toast.show{display:block}
-.typing{color:var(--muted);font-size:13px}
 @media(max-width:650px){
-.sidebar{position:absolute;inset:0 auto 0 0;width:280px}
-.sidebar.hidden{display:none}
-.welcome h1{font-size:25px}
-.chat-area{padding:15px 12px}
-.composer-wrap{padding:8px 10px 12px}
+ .sidebar{position:absolute;inset:0 auto 0 0;width:270px;z-index:5}
+ .sidebar.hidden{display:none}
+ .welcome h1{font-size:24px}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand">✳ ChatBlox</div>
-<button class="new-chat" id="newChat">＋ Nuevo chat</button>
-<div class="side-title">Recientes</div>
-<div class="history" id="history"></div>
-<div class="side-bottom">
-<button class="side-btn" id="settingsBtn">⚙️ Configuración</button>
-<button class="side-btn" id="tutorialBtn">❔ Tutorial de API Key</button>
-</div>
+ <div class="brand">✳ ChatBlox</div>
+ <button class="new-chat" id="newChat">＋ Nuevo chat</button>
+ <div style="color:#aaa;padding:12px">Recientes</div>
+ <div class="history" id="history"></div>
+ <div>
+  <button class="side-btn" id="settingsBtn">⚙️ Configuración</button>
+  <button class="side-btn" id="tutorialBtn">❔ Tutorial API Key</button>
+ </div>
 </aside>
+
 <main class="main">
-<header class="topbar">
-<div class="top-left">
-<button class="icon-btn" id="menuBtn">☰</button>
-<div class="top-title">ChatBlox</div>
-</div>
-<div class="status" id="connectionStatus">Sin configurar</div>
-</header>
-<section class="chat-area" id="chatArea">
-<div class="messages" id="messages"></div>
-</section>
-<footer class="composer-wrap">
-<div class="composer">
-<div class="input-box">
-<textarea id="prompt" rows="1" placeholder="Pregunta lo que quieras..."></textarea>
-<button id="send">↑</button>
-</div>
-<div class="disclaimer">ChatBlox puede cometer errores. Comprueba la información importante.</div>
-</div>
-</footer>
+ <header class="topbar">
+  <div>
+   <button class="icon-btn" id="menuBtn">☰</button>
+   ChatBlox
+  </div>
+  <div class="status" id="connectionStatus">Conectando...</div>
+ </header>
+
+ <section class="chat-area" id="chatArea">
+  <div class="messages" id="messages"></div>
+ </section>
+
+ <footer class="composer-wrap">
+  <div class="composer">
+   <div class="input-box">
+    <textarea id="prompt" rows="1" placeholder="Pregunta lo que quieras..."></textarea>
+    <button id="send">↑</button>
+   </div>
+   <div class="disclaimer">ChatBlox puede cometer errores.</div>
+  </div>
+ </footer>
 </main>
 </div>
 
 <div class="overlay" id="settingsModal">
-<div class="modal">
-<div class="modal-head">
-<h2>⚙️ Configuración</h2>
-<button class="close" data-close="settingsModal">×</button>
-</div>
-<div class="field">
-<label for="apiKey">API Key secreta</label>
-<input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
-<div class="help">No publiques tu clave secreta en páginas públicas.</div>
-</div>
-<div class="field">
-<label for="apiMode">Modo de conexión</label>
-<select id="apiMode">
-<option value="direct">OpenAI directo</option>
-<option value="server">Mi servidor backend</option>
-</select>
-</div>
-<div class="field" id="serverField" style="display:none">
-<label for="serverUrl">URL del servidor</label>
-<input id="serverUrl" type="url" placeholder="https://tu-servidor.com/api/chat">
-</div>
-<div class="field">
-<label for="model">Modelo de OpenAI</label>
-<input id="model" value="gpt-4.1-mini">
-</div>
-<div class="modal-actions">
-<button class="primary" id="saveSettings">Guardar configuración</button>
-<button class="secondary" id="removeKey">Borrar clave</button>
-</div>
-<div class="help" id="settingsMessage"></div>
-</div>
+ <div class="modal">
+  <div class="modal-head">
+   <h2>⚙️ Configuración</h2>
+   <button class="close" data-close="settingsModal">×</button>
+  </div>
+
+  <div class="field">
+   <label>Modo de conexión</label>
+   <select id="apiMode">
+    <option value="server">OpenAI mediante servidor</option>
+    <option value="direct">OpenAI directo (no recomendado)</option>
+   </select>
+  </div>
+
+  <div class="field" id="serverField">
+   <label>URL del servidor</label>
+   <input id="serverUrl" placeholder="https://tu-servidor.onrender.com/api/chat">
+   <div class="help">Usa la URL de tu servidor Render.</div>
+  </div>
+
+  <div class="field" id="keyField" style="display:none">
+   <label>API Key secreta</label>
+   <input id="apiKey" type="password" placeholder="sk-...">
+   <div class="help">No publiques tu clave en páginas públicas.</div>
+  </div>
+
+  <div class="modal-actions">
+   <button class="primary" id="saveSettings">Guardar</button>
+   <button class="secondary" id="resetSettings">Restablecer</button>
+  </div>
+ </div>
 </div>
 
 <div class="overlay" id="tutorialModal">
-<div class="modal">
-<div class="modal-head">
-<h2>🔑 Tutorial de API Key</h2>
-<button class="close" data-close="tutorialModal">×</button>
+ <div class="modal">
+  <div class="modal-head">
+   <h2>🔑 Tutorial</h2>
+   <button class="close" data-close="tutorialModal">×</button>
+  </div>
+  <p>Para configurar ChatBlox:</p>
+  <ol>
+   <li>Abre Render.</li>
+   <li>Entra en tu servicio.</li>
+   <li>Abre Environment.</li>
+   <li>Agrega OPENAI_API_KEY.</li>
+   <li>Introduce tu clave secreta.</li>
+   <li>Guarda los cambios y espera el deploy.</li>
+  </ol>
+  <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Crear API Key ↗</a>
+ </div>
 </div>
-<div class="tutorial">
-<b>Cómo conseguir tu API Key:</b><br>
-1. Abre la plataforma oficial de OpenAI.<br>
-2. Inicia sesión.<br>
-3. Busca API Keys.<br>
-4. Crea una clave secreta.<br>
-5. Copia la clave y vuelve a ChatBlox.<br>
-6. Entra en Configuración y pégala.<br>
-7. Pulsa Guardar configuración.
-<p><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Abrir OpenAI API Keys ↗</a></p>
-</div>
-<div class="help">Nunca compartas tu clave secreta.</div>
-<div class="modal-actions">
-<button class="primary" id="goSettings">Configurar API Key</button>
-</div>
-</div>
-</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id);
-const KEY_NAME='chatblox_api_key',CHATS_NAME='chatblox_chats';
-let chats=[],currentId=null,busy=false;
-let apiKey=sessionStorage.getItem(KEY_NAME)||'';
 
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function toast(message){
-const el=$('toast');
-el.textContent=message;
-el.classList.add('show');
-clearTimeout(toast.timer);
-toast.timer=setTimeout(()=>el.classList.remove('show'),2600);
+const $=id=>document.getElementById(id);
+
+const DEFAULT_SERVER='/api/chat';
+let chats=[];
+let currentId=null;
+let busy=false;
+
+function toast(msg){
+ const el=$('toast');
+ el.textContent=msg;
+ el.classList.add('show');
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove('show'),2800);
 }
+
+function settings(){
+ return {
+  mode:localStorage.getItem('chatblox_mode')||'server',
+  server:localStorage.getItem('chatblox_server')||DEFAULT_SERVER,
+  key:sessionStorage.getItem('chatblox_key')||''
+ };
+}
+
+function saveSettings(){
+ const mode=$('apiMode').value;
+ const server=$('serverUrl').value.trim()||DEFAULT_SERVER;
+
+ localStorage.setItem('chatblox_mode',mode);
+ localStorage.setItem('chatblox_server',server);
+
+ if(mode==='direct'){
+  sessionStorage.setItem('chatblox_key',$('apiKey').value.trim());
+ }
+
+ updateStatus();
+ closeModal('settingsModal');
+ toast('Configuración guardada.');
+}
+
+function updateStatus(){
+ const s=settings();
+ $('connectionStatus').textContent=
+ s.mode==='server'?'Servidor backend':'OpenAI directo';
+ $('serverField').style.display=s.mode==='server'?'block':'none';
+ $('keyField').style.display=s.mode==='direct'?'block':'none';
+}
+
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+function currentChat(){
+ return chats.find(c=>c.id===currentId);
+}
+
 function saveChats(){
-try{localStorage.setItem(CHATS_NAME,JSON.stringify(chats))}
-catch(e){toast('No se pudo guardar el historial.')}
+ try{
+  localStorage.setItem('chatblox_chats',JSON.stringify(chats));
+ }catch(e){toast('No se pudo guardar el historial.');}
 }
-function currentChat(){return chats.find(c=>c.id===currentId)}
+
 function createChat(){
-const chat={id:makeId(),title:'Nuevo chat',messages:[],created:Date.now()};
-chats.unshift(chat);currentId=chat.id;
-saveChats();renderHistory();renderMessages();$('prompt').focus();
+ const chat={id:makeId(),title:'Nuevo chat',messages:[]};
+ chats.unshift(chat);
+ currentId=chat.id;
+ saveChats();
+ renderHistory();
+ renderMessages();
+ $('prompt').focus();
 }
+
 function loadChats(){
-try{
-const saved=JSON.parse(localStorage.getItem(CHATS_NAME)||'[]');
-chats=Array.isArray(saved)?saved:[];
-}catch(e){chats=[]}
-if(chats.length)currentId=chats[0].id;
-else createChat();
-renderHistory();renderMessages();
+ try{
+  const data=JSON.parse(localStorage.getItem('chatblox_chats')||'[]');
+  chats=Array.isArray(data)?data:[];
+ }catch(e){chats=[];}
+
+ if(chats.length){
+  currentId=chats[0].id;
+ }else{
+  createChat();
+ }
+
+ renderHistory();
+ renderMessages();
 }
+
 function renderHistory(){
-const el=$('history');el.innerHTML='';
-chats.forEach(chat=>{
-const item=document.createElement('div');
-item.className='history-item'+(chat.id===currentId?' active':'');
-const name=document.createElement('span');
-name.textContent=chat.title||'Nuevo chat';
-name.onclick=()=>{currentId=chat.id;renderHistory();renderMessages()};
-const del=document.createElement('button');
-del.className='delete-chat';del.textContent='×';
-del.onclick=e=>{
-e.stopPropagation();
-if(!confirm('¿Eliminar esta conversación?'))return;
-chats=chats.filter(c=>c.id!==chat.id);
-if(currentId===chat.id)currentId=chats[0]?.id||null;
-if(!currentId)createChat();
-saveChats();renderHistory();renderMessages();
-};
-item.append(name,del);el.appendChild(item);
-});
+ const root=$('history');
+ root.innerHTML='';
+
+ chats.forEach(chat=>{
+  const item=document.createElement('div');
+  item.className='history-item';
+
+  const name=document.createElement('span');
+  name.textContent=chat.title;
+  name.onclick=()=>{
+   currentId=chat.id;
+   renderHistory();
+   renderMessages();
+  };
+
+  const del=document.createElement('button');
+  del.className='delete-chat';
+  del.textContent='×';
+  del.onclick=e=>{
+   e.stopPropagation();
+   chats=chats.filter(c=>c.id!==chat.id);
+   if(currentId===chat.id)currentId=chats[0]?.id||null;
+   if(!currentId)createChat();
+   saveChats();
+   renderHistory();
+   renderMessages();
+  };
+
+  item.append(name,del);
+  root.appendChild(item);
+ });
 }
+
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[c]));
 }
+
 function formatText(text){
-let safe=escapeHTML(text);
-safe=safe.replace(/```([\w-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>'<pre><code>'+code+'</code></pre>');
-safe=safe.replace(/`([^`\n]+)`/g,'<code>$1</code>');
-safe=safe.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
-return safe.replace(/\n/g,'<br>');
+ let safe=escapeHTML(text);
+ safe=safe.replace(/```([\w-]*)\n?([\s\S]*?)```/g,
+  (_,lang,code)=>'<pre><code>'+code+'</code></pre>');
+ safe=safe.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+ safe=safe.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+ return safe.replace(/\n/g,'<br>');
 }
-function addMessage(role,content){
-const chat=currentChat();if(!chat)return;
-chat.messages.push({role,content});
-if(chat.messages.length===1&&role==='user')
-chat.title=content.slice(0,38)+(content.length>38?'…':'');
-saveChats();renderHistory();renderMessages();
-}
+
 function renderMessages(){
-const root=$('messages');root.innerHTML='';
-const chat=currentChat();
-if(!chat||!chat.messages.length){
-const welcome=document.createElement('div');
-welcome.className='welcome';
-welcome.innerHTML='<h1>¿En qué puedo ayudarte?</h1><p>Bienvenido a ChatBlox.</p><div class="suggestions"><button class="suggestion" data-prompt="Explícame algo de programación">💻 Programación</button><button class="suggestion" data-prompt="Ayúdame a estudiar">📚 Estudiar</button><button class="suggestion" data-prompt="Dame ideas para un proyecto">💡 Ideas</button><button class="suggestion" data-prompt="Enséñame algo interesante">🌎 Aprender</button></div>';
-root.appendChild(welcome);
-welcome.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{
-$('prompt').value=b.dataset.prompt;sendMessage();
-});
-return;
+ const root=$('messages');
+ root.innerHTML='';
+ const chat=currentChat();
+
+ if(!chat||!chat.messages.length){
+  const welcome=document.createElement('div');
+  welcome.className='welcome';
+  welcome.innerHTML=`
+   <h1>¿En qué puedo ayudarte?</h1>
+   <p>Bienvenido a ChatBlox IA PRO.</p>
+   <div class="suggestions">
+    <button class="suggestion" data-prompt="Ayúdame a programar">💻 Programación</button>
+    <button class="suggestion" data-prompt="Ayúdame a estudiar">📚 Estudiar</button>
+    <button class="suggestion" data-prompt="Dame ideas para un proyecto">💡 Ideas</button>
+   </div>`;
+
+  root.appendChild(welcome);
+  welcome.querySelectorAll('[data-prompt]').forEach(b=>{
+   b.onclick=()=>{
+    $('prompt').value=b.dataset.prompt;
+    sendMessage();
+   };
+  });
+  return;
+ }
+
+ chat.messages.forEach(m=>{
+  const row=document.createElement('div');
+  row.className='message';
+
+  const avatar=document.createElement('div');
+  avatar.className='avatar';
+  avatar.textContent=m.role==='user'?'T':'✳';
+
+  const body=document.createElement('div');
+  body.className='message-content';
+  body.innerHTML=formatText(m.content);
+
+  row.append(avatar,body);
+  root.appendChild(row);
+ });
 }
-chat.messages.forEach(m=>{
-const row=document.createElement('div');row.className='message '+m.role;
-const avatar=document.createElement('div');avatar.className='avatar';
-avatar.textContent=m.role==='user'?'T':'✳';
-const body=document.createElement('div');body.className='message-content';
-body.innerHTML=formatText(m.content);
-row.append(avatar,body);root.appendChild(row);
-});
+
+async function askServer(messages){
+ const s=settings();
+ const url=s.server||DEFAULT_SERVER;
+
+ let response;
+
+ try{
+  response=await fetch(url,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    messages,
+    model:'gpt-4.1-mini'
+   })
+  });
+ }catch(error){
+  throw new Error(
+   'No se pudo conectar con Render. Comprueba que el servicio esté activo.'
+  );
+ }
+
+ let data;
+
+ try{
+  data=await response.json();
+ }catch(e){
+  throw new Error('El servidor no devolvió JSON válido.');
+ }
+
+ if(!response.ok){
+  throw new Error(data.error||'Error del servidor: '+response.status);
+ }
+
+ const reply=data.reply||
+  data.message||
+  data.choices?.[0]?.message?.content;
+
+ if(typeof reply!=='string'||!reply.trim()){
+  throw new Error('El servidor no devolvió una respuesta válida.');
+ }
+
+ return reply.trim();
 }
-function setBusy(value){
-busy=value;$('send').disabled=value;$('send').textContent=value?'…':'↑';
-$('connectionStatus').textContent=value?'Pensando…':(apiKey?'Clave configurada':'Sin configurar');
+
+async function askDirect(messages){
+ const key=settings().key;
+
+ if(!key)throw new Error('Configura tu API Key primero.');
+
+ const response=await fetch(
+  'https://api.openai.com/v1/chat/completions',{
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+key
+   },
+   body:JSON.stringify({
+    model:'gpt-4.1-mini',
+    messages:[
+     {role:'system',content:'Eres ChatBlox, un asistente útil y amable. Responde en el idioma del usuario.'},
+     ...messages
+    ]
+   })
+  }
+ );
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error?.message||'Error OpenAI '+response.status);
+ }
+
+ return data.choices?.[0]?.message?.content||'No recibí una respuesta.';
 }
-async function askOpenAI(messages){
-const model=$('model').value.trim()||'gpt-4.1-mini';
-const response=await fetch('https://api.openai.com/v1/chat/completions',{
-method:'POST',
-headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-body:JSON.stringify({
-model,
-messages:[{role:'system',content:'Eres ChatBlox, un asistente útil, claro y amable. Responde en el idioma del usuario.'},...messages]
-})
-});
-let data;
-try{data=await response.json()}catch(e){throw new Error('Respuesta no válida de OpenAI.')}
-if(!response.ok)throw new Error(data.error?.message||'Error de OpenAI ('+response.status+')');
-return data.choices?.[0]?.message?.content||'No recibí una respuesta.';
+
+function addMessage(role,content){
+ const chat=currentChat();
+ chat.messages.push({role,content});
+
+ if(chat.messages.length===1&&role==='user'){
+  chat.title=content.slice(0,38);
+ }
+
+ saveChats();
+ renderHistory();
+ renderMessages();
 }
+
 async function sendMessage(){
-if(busy)return;
-const text=$('prompt').value.trim();
-if(!text)return;
-if(!apiKey){openModal('settingsModal');toast('Configura tu API Key primero.');return;}
-if(!currentChat())createChat();
-$('prompt').value='';$('prompt').style.height='auto';
-addMessage('user',text);setBusy(true);
-const chat=currentChat();
-const messages=chat.messages.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.content}));
-const typing=document.createElement('div');
-typing.className='message';typing.id='typing';
-typing.innerHTML='<div class="avatar">✳</div><div class="typing">ChatBlox está pensando…</div>';
-$('messages').appendChild(typing);
-$('chatArea').scrollTop=$('chatArea').scrollHeight;
-try{
-const reply=await askOpenAI(messages);
-$('typing')?.remove();addMessage('assistant',reply);
-}catch(error){
-$('typing')?.remove();
-addMessage('assistant','No pude completar la solicitud.\n\n**Error:** '+error.message+'\n\nRevisa tu conexión y la configuración de ChatBlox.');
-toast('No se pudo conectar.');
-}finally{
-setBusy(false);$('chatArea').scrollTop=$('chatArea').scrollHeight;$('prompt').focus();
+ if(busy)return;
+
+ const text=$('prompt').value.trim();
+ if(!text)return;
+
+ if(!currentChat())createChat();
+
+ const chat=currentChat();
+
+ $('prompt').value='';
+ $('prompt').style.height='auto';
+
+ addMessage('user',text);
+
+ busy=true;
+ $('send').disabled=true;
+ $('send').textContent='…';
+ $('connectionStatus').textContent='Pensando…';
+
+ const typing=document.createElement('div');
+ typing.className='message';
+ typing.id='typing';
+ typing.textContent='✳ ChatBlox está pensando…';
+ $('messages').appendChild(typing);
+
+ $('chatArea').scrollTop=$('chatArea').scrollHeight;
+
+ try{
+  const messages=chat.messages.map(m=>({
+   role:m.role,
+   content:m.content
+  }));
+
+  const reply=settings().mode==='server'
+   ?await askServer(messages)
+   :await askDirect(messages);
+
+  $('typing')?.remove();
+  addMessage('assistant',reply);
+
+ }catch(error){
+  $('typing')?.remove();
+  addMessage(
+   'assistant',
+   'No pude completar la solicitud.\n\n**Error:** '+error.message
+  );
+  toast('Error de conexión.');
+ }finally{
+  busy=false;
+  $('send').disabled=false;
+  $('send').textContent='↑';
+  updateStatus();
+  $('chatArea').scrollTop=$('chatArea').scrollHeight;
+  $('prompt').focus();
+ }
 }
+
+function openModal(id){
+ $(id).classList.add('open');
 }
-function openModal(id){$(id).classList.add('open')}
-function closeModal(id){$(id).classList.remove('open')}
-function updateStatus(){$('connectionStatus').textContent=apiKey?'Clave configurada':'Sin configurar'}
-function loadSettings(){
-$('apiKey').value=apiKey;
-$('model').value=sessionStorage.getItem('chatblox_model')||'gpt-4.1-mini';
-updateStatus();
+
+function closeModal(id){
+ $(id).classList.remove('open');
 }
-$('saveSettings').onclick=()=>{
-apiKey=$('apiKey').value.trim();
-if(apiKey)sessionStorage.setItem(KEY_NAME,apiKey);
-else sessionStorage.removeItem(KEY_NAME);
-sessionStorage.setItem('chatblox_model',$('model').value.trim());
-updateStatus();toast('Configuración guardada.');
-closeModal('settingsModal');
-};
-$('removeKey').onclick=()=>{
-apiKey='';sessionStorage.removeItem(KEY_NAME);
-$('apiKey').value='';updateStatus();
-$('settingsMessage').textContent='API Key eliminada.';
-toast('Clave eliminada.');
-};
+
 $('send').onclick=sendMessage;
 $('newChat').onclick=createChat;
 $('settingsBtn').onclick=()=>openModal('settingsModal');
 $('tutorialBtn').onclick=()=>openModal('tutorialModal');
-$('goSettings').onclick=()=>{closeModal('tutorialModal');openModal('settingsModal')};
-$('menuBtn').onclick=()=>$('sidebar').classList.toggle('hidden');
-document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>closeModal(btn.dataset.close));
-document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id)}));
+$('menuBtn').onclick=()=> $('sidebar').classList.toggle('hidden');
+
+$('saveSettings').onclick=saveSettings;
+
+$('resetSettings').onclick=()=>{
+ localStorage.removeItem('chatblox_mode');
+ localStorage.removeItem('chatblox_server');
+ sessionStorage.removeItem('chatblox_key');
+ $('apiMode').value='server';
+ $('serverUrl').value=DEFAULT_SERVER;
+ updateStatus();
+ toast('Configuración restablecida.');
+};
+
+$('apiMode').onchange=updateStatus;
+
+document.querySelectorAll('[data-close]').forEach(btn=>{
+ btn.onclick=()=>closeModal(btn.dataset.close);
+});
+
+document.querySelectorAll('.overlay').forEach(el=>{
+ el.onclick=e=>{
+  if(e.target===el)closeModal(el.id);
+ };
+});
+
 $('prompt').addEventListener('keydown',e=>{
-if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
 });
+
 $('prompt').addEventListener('input',e=>{
-e.target.style.height='auto';
-e.target.style.height=Math.min(e.target.scrollHeight,180)+'px';
+ e.target.style.height='auto';
+ e.target.style.height=Math.min(e.target.scrollHeight,180)+'px';
 });
-loadSettings();loadChats();
+
+function init(){
+ const s=settings();
+ $('apiMode').value=s.mode;
+ $('serverUrl').value=s.server;
+ updateStatus();
+ loadChats();
+}
+
+init();
+
 })();
 </script>
 </body>
