@@ -1,13 +1,12 @@
+import "dotenv/config";
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 
 import chatRoutes from "./routes/chat.js";
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
