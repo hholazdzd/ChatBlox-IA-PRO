@@ -1,17 +1,18 @@
-
+import "dotenv/config";
 import OpenAI from "openai";
-import { DEFAULT_MODEL, isAllowedModel } from "../../config/models.js";
-
-const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    })
-  : null;
+import {
+  DEFAULT_MODEL,
+  isAllowedModel
+} from "../../config/models.js";
 
 export async function generateResponse(messages, model) {
-  if (!client) {
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
     throw new Error("OPENAI_API_KEY no configurada.");
   }
+
+  const client = new OpenAI({ apiKey });
 
   if (!Array.isArray(messages) || messages.length === 0) {
     throw new Error("No hay mensajes.");
@@ -40,27 +41,7 @@ export async function generateResponse(messages, model) {
     messages: [
       {
         role: "system",
-        content: `
-Eres ChatBlox IA PRO.
-
-Eres experto en:
-- HTML
-- CSS
-- JavaScript
-- Python
-- Lua
-- Roblox Studio
-- Desarrollo web
-- Depuración de código
-
-Responde en español cuando el usuario
-hable español.
-
-Escribe código organizado y explica
-cómo utilizarlo.
-
-Ayuda con proyectos legales y seguros.
-`
+        content: "Eres ChatBlox IA PRO, experto en programación, HTML, CSS, JavaScript, Python y Roblox Studio. Responde en español cuando el usuario hable español. Explica el código de forma clara."
       },
       ...conversation
     ],
